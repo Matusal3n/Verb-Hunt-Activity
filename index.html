@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b2a">
+<title>Hometown Verb Hunt</title>
+<style>
+  :root {
+    --ink:#172b2a; --muted:#647573; --paper:#f5f3ec; --card:#fffefa;
+    --green:#28665a; --green-light:#e2efe9; --gold:#efbd59; --coral:#c85d47;
+    --line:#d9dfd7; --shadow:0 14px 40px rgba(23,43,42,.09);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  button { font:inherit; }
+  .shell { max-width:1050px; margin:0 auto; padding:24px 18px 40px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:22px; }
+  .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:-.03em; }
+  .brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:var(--ink); color:var(--gold); font-size:21px; }
+  .eyebrow { color:var(--green); font-size:.72rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+  .header-pill { background:#e8e7dd; color:#52615d; border-radius:99px; padding:9px 13px; font-size:.8rem; font-weight:700; white-space:nowrap; }
+  .hero { background:var(--ink); color:#fffdf5; border-radius:26px; padding:clamp(24px,5vw,48px); position:relative; overflow:hidden; box-shadow:var(--shadow); }
+  .hero:after { content:""; position:absolute; width:260px; height:260px; border:1px solid rgba(239,189,89,.28); border-radius:50%; right:-72px; top:-95px; box-shadow:0 0 0 24px rgba(239,189,89,.04),0 0 0 50px rgba(239,189,89,.035); pointer-events:none; }
+  .hero .eyebrow { color:var(--gold); }
+  h1 { font-size:clamp(2.15rem,6vw,4rem); line-height:.98; letter-spacing:-.065em; max-width:650px; margin:13px 0 16px; }
+  .hero p { color:#d2ddd5; max-width:590px; line-height:1.65; margin:0; }
+  .hero-meta { display:flex; gap:9px; flex-wrap:wrap; margin-top:23px; }
+  .hero-meta span { border:1px solid #49615a; border-radius:99px; padding:7px 11px; color:#edf1e9; font-size:.8rem; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(250px,.75fr); gap:18px; margin-top:18px; align-items:start; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:clamp(18px,3vw,28px); box-shadow:0 6px 24px rgba(23,43,42,.035); }
+  .panel h2 { font-size:1.25rem; letter-spacing:-.035em; margin:0 0 8px; }
+  .intro { color:var(--muted); font-size:.93rem; line-height:1.55; margin:0 0 18px; }
+  .status-row { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:18px 0 9px; font-size:.83rem; font-weight:750; }
+  .progress { height:8px; background:#e8ebe4; border-radius:99px; overflow:hidden; }
+  .progress > div { height:100%; width:0; background:var(--gold); border-radius:99px; transition:width .25s ease; }
+  .prompt-card { border:1px solid var(--line); background:#fff; border-radius:18px; padding:22px; margin-top:18px; }
+  .prompt-top { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:15px; }
+  .question-number { font-size:.76rem; text-transform:uppercase; letter-spacing:.1em; font-weight:850; color:var(--muted); }
+  .drag-label { color:var(--green); background:var(--green-light); padding:6px 9px; border-radius:8px; font-size:.72rem; font-weight:800; }
+  .snippet { font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.35rem,3vw,1.9rem); line-height:1.35; letter-spacing:-.025em; margin:0 0 8px; }
+  .snippet .target { background:linear-gradient(transparent 57%,#f8d98e 57%); font-weight:700; padding:0 2px; }
+  .instruction { font-size:.84rem; color:var(--muted); margin:0; }
+  .bins { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:15px; }
+  .dropzone { min-height:106px; border:2px dashed #c8d3ca; border-radius:16px; padding:13px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; text-align:center; background:#f8faf6; cursor:pointer; transition:.15s ease; }
+  .dropzone:focus-visible, button:focus-visible, .verb-chip:focus-visible { outline:3px solid #e7ad3e; outline-offset:3px; }
+  .dropzone:hover,.dropzone.over { border-color:var(--green); background:var(--green-light); transform:translateY(-1px); }
+  .dropzone .bin-icon { font-size:1.25rem; font-weight:900; }
+  .dropzone strong { font-size:1.02rem; letter-spacing:.02em; }
+  .dropzone small { color:var(--muted); font-size:.73rem; }
+  .dropzone.past .bin-icon { color:#a65b37; }
+  .dropzone.present .bin-icon { color:var(--green); }
+  .word-bank { margin-top:17px; padding:15px; border-radius:16px; background:#f0f1e9; }
+  .word-bank-head { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:11px; }
+  .word-bank-head strong { font-size:.85rem; }
+  .word-bank-head span { color:var(--muted); font-size:.74rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .verb-chip { border:1px solid #cbd3c8; background:#fffefa; color:var(--ink); border-radius:10px; padding:9px 13px; font-weight:800; cursor:grab; user-select:none; touch-action:manipulation; }
+  .verb-chip:active { cursor:grabbing; }
+  .verb-chip.selected { border-color:var(--green); box-shadow:0 0 0 2px rgba(40,102,90,.15); background:var(--green-light); }
+  .verb-chip.placed { opacity:.45; cursor:default; }
+  .controls { display:flex; flex-wrap:wrap; gap:9px; margin-top:17px; }
+  .btn { border:0; border-radius:12px; padding:12px 16px; font-weight:800; cursor:pointer; transition:transform .15s,opacity .15s; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn:disabled { opacity:.38; cursor:not-allowed; transform:none; }
+  .btn-primary { background:var(--green); color:white; }
+  .btn-secondary { background:#eceee7; color:var(--ink); }
+  .btn-quiet { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  .side-stack { display:grid; gap:18px; }
+  .timer-face { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .timer-number { font-size:2.5rem; font-weight:850; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
+  .timer-caption { color:var(--muted); font-size:.78rem; line-height:1.45; }
+  .timer-track { height:6px; background:#e9e9df; border-radius:99px; overflow:hidden; margin-top:14px; }
+  .timer-track div { height:100%; width:100%; background:var(--green); transition:width 1s linear; }
+  .rule-list { display:grid; gap:12px; margin-top:15px; }
+  .rule { display:flex; gap:10px; align-items:flex-start; color:#53615c; font-size:.86rem; line-height:1.5; }
+  .rule b { color:var(--ink); }
+  .rule-icon { flex:0 0 27px; height:27px; border-radius:9px; background:#edf0e8; display:grid; place-items:center; font-size:.85rem; }
+  .notice { display:none; border-radius:12px; padding:12px 14px; margin-top:14px; font-size:.87rem; line-height:1.5; }
+  .notice.show { display:block; }
+  .notice.error { background:#fff0e9; color:#8b3c2b; }
+  .notice.success { background:#e4f1e9; color:#225a49; }
+  .results { display:none; margin-top:18px; }
+  .results.show { display:block; }
+  .score-panel { text-align:center; background:var(--green-light); border-radius:16px; padding:22px; }
+  .score-big { font-size:3rem; font-weight:900; letter-spacing:-.07em; }
+  .score-panel p { margin:0; color:#4e665d; }
+  .review-list { display:grid; gap:10px; margin-top:15px; }
+  .review-item { border:1px solid var(--line); border-radius:13px; padding:13px; }
+  .review-item.correct { border-left:4px solid var(--green); }
+  .review-item.incorrect { border-left:4px solid var(--coral); }
+  .review-title { display:flex; justify-content:space-between; gap:10px; font-weight:800; font-size:.9rem; }
+  .review-item p { color:#5d6c67; font-size:.84rem; line-height:1.5; margin:8px 0 0; }
+  .tag { font-size:.7rem; border-radius:99px; padding:4px 7px; height:max-content; white-space:nowrap; }
+  .tag.ok { background:#e2efe9; color:#28665a; }
+  .tag.no { background:#fae8e2; color:#a34431; }
+  .hidden { display:none !important; }
+  footer { text-align:center; color:#7a8580; font-size:.77rem; padding:22px 0 0; line-height:1.5; }
+  @media(max-width:760px) { .layout { grid-template-columns:1fr; } .side-stack { grid-template-columns:1fr 1fr; } .hero:after { opacity:.55; } }
+  @media(max-width:500px) { .shell { padding:14px 12px 28px; } header { align-items:flex-start; } .header-pill { font-size:.7rem; } .side-stack { grid-template-columns:1fr; } .prompt-card { padding:17px; } .dropzone { min-height:94px; padding:10px 6px; } .btn { flex:1 1 auto; } .controls .btn-primary { flex-basis:100%; } }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="brand-mark" aria-hidden="true">♫</div><span>LISTENING LAB</span></div>
+    <div class="header-pill">A1–A2 · 8-minute activity</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Listen · Notice · Sort</div>
+    <h1>Hometown<br>Verb Hunt</h1>
+    <p>Can you tell when the speaker is talking about the past and when he is describing the present? Listen to the song in class, then sort each highlighted verb into the right tense.</p>
+    <div class="hero-meta"><span>6 questions</span><span>Drag &amp; drop</span><span>Review at the end</span></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="hunt-title">
+      <h2 id="hunt-title">Your verb hunt</h2>
+      <p class="intro">Your teacher will play the song separately. Read each short excerpt, focus on the highlighted verb, and drag its word chip to PAST or PRESENT. On a phone, you can tap a chip and then tap a category.</p>
+      <div class="status-row"><span id="progress-label">Question 1 of 6</span><span id="answered-label">0 answered</span></div>
+      <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressbar"><div id="progress-fill"></div></div>
+
+      <div id="question-area">
+        <article class="prompt-card">
+          <div class="prompt-top"><span class="question-number" id="question-number">QUESTION 01</span><span class="drag-label">FIND THE TENSE</span></div>
+          <p class="snippet" id="snippet">“I <span class="target">was</span> eight years old...”</p>
+          <p class="instruction">Sort the highlighted verb. You can change your answer before you finish.</p>
+        </article>
+        <div class="bins" aria-label="Drop categories">
+          <div class="dropzone past" id="past-zone" role="button" tabindex="0" aria-label="PAST category. Drop or tap a verb here.">
+            <span class="bin-icon" aria-hidden="true">←</span><strong>PAST</strong><small>Finished or earlier time</small>
+          </div>
+          <div class="dropzone present" id="present-zone" role="button" tabindex="0" aria-label="PRESENT category. Drop or tap a verb here.">
+            <span class="bin-icon" aria-hidden="true">→</span><strong>PRESENT</strong><small>Now or current state</small>
+          </div>
+        </div>
+        <div class="word-bank">
+          <div class="word-bank-head"><strong>VERB CHIP</strong><span id="chip-help">Drag or tap to select</span></div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+        <div class="controls">
+          <button class="btn btn-secondary" id="back-btn" type="button">← Back</button>
+          <button class="btn btn-primary" id="next-btn" type="button" disabled>Next question →</button>
+          <button class="btn btn-quiet" id="finish-btn" type="button">Finish round</button>
+        </div>
+      </div>
+
+      <section class="results" id="results" aria-live="polite">
+        <div class="score-panel">
+          <div class="eyebrow">Round complete</div>
+          <div class="score-big" id="score-big">0/6</div>
+          <p id="score-message">Your results are ready.</p>
+          <p id="time-result" style="margin-top:8px;font-size:.82rem"></p>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="mistakes-btn" type="button">Review mistakes</button>
+          <button class="btn btn-secondary" id="restart-btn" type="button">↻ Restart game</button>
+        </div>
+        <div class="review-list" id="review-list"></div>
+      </section>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel">
+        <div class="eyebrow">Keep an eye on time</div>
+        <div class="timer-face"><div><div class="timer-number" id="timer">08:00</div><div class="timer-caption">Suggested classroom time<br>Timer starts when you begin.</div></div><span style="font-size:2rem" aria-hidden="true">◷</span></div>
+        <div class="timer-track"><div id="timer-fill"></div></div>
+        <div class="controls"><button class="btn btn-secondary" id="timer-btn" type="button">Start timer</button><button class="btn btn-quiet" id="reset-timer-btn" type="button">Reset</button></div>
+        <p class="timer-caption" id="timer-note" style="margin:12px 0 0">The timer is only a guide. You can finish the activity at your own pace.</p>
+      </section>
+      <section class="panel">
+        <div class="eyebrow">Quick guide</div>
+        <h2>Two time zones</h2>
+        <div class="rule-list">
+          <div class="rule"><span class="rule-icon">↶</span><span><b>PAST</b><br>Something happened before now. Example: “was” tells us about an earlier time.</span></div>
+          <div class="rule"><span class="rule-icon">◎</span><span><b>PRESENT</b><br>Something is true now. Example: “is” describes a current state.</span></div>
+          <div class="rule"><span class="rule-icon">✦</span><span><b>Tip</b><br>Look at the whole sentence. “Was running” is also past, even though it has two words.</span></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <footer>Classroom practice activity. The teacher plays the song separately; no audio is embedded in this file.<br>Song excerpts are limited to the short examples supplied for this activity.</footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const questions = [
+    { excerpt: '“I was eight years old...”', verb: 'was', answer: 'past', explanation: '“Was” is the past form of “be.” The speaker is describing how old he was at an earlier time.' },
+    { excerpt: '“My dad sat me up on his lap...”', verb: 'sat', answer: 'past', explanation: '“Sat” is the past form of “sit.” It describes an action that happened earlier.' },
+    { excerpt: '“He said, ‘Take a good look around...’”', verb: 'said', answer: 'past', explanation: '“Said” is the past form of “say.” The speaker is remembering what his dad told him.' },
+    { excerpt: '“This Is your hometown.”', verb: 'Is', answer: 'present', explanation: '“Is” is the present form of “be.” In this line, it describes what the hometown is.' },
+    { excerpt: '“In ’65 tension was running high...”', verb: 'was', answer: 'past', explanation: '“Was running” is the past progressive. The verb phrase describes a situation in progress at a time in the past.' },
+    { excerpt: '“Now main street is whitewashed windows and vacant lots...”', verb: 'is', answer: 'present', explanation: '“Is” is present tense. The word “Now” also signals that the speaker is describing the town as it is at the present time.' }
+  ];
+
+  const $ = id => document.getElementById(id);
+  let index = 0;
+  let answers = Array(questions.length).fill(null);
+  let selected = false;
+  let selectedCategory = null;
+  let remaining = 8 * 60;
+  let timerInterval = null;
+  let timerRunning = false;
+  let finished = false;
+  let mistakesOnly = false;
+
+  const zones = { past: $('past-zone'), present: $('present-zone') };
+
+  function renderQuestion() {
+    if (finished) return;
+    const q = questions[index];
+    $('question-number').textContent = `QUESTION ${String(index + 1).padStart(2, '0')}`;
+    $('snippet').innerHTML = escapeHTML(q.excerpt).replace(escapeHTML(q.verb), `<span class="target">${escapeHTML(q.verb)}</span>`);
+    $('progress-label').textContent = `Question ${index + 1} of ${questions.length}`;
+    const count = answers.filter(Boolean).length;
+    $('answered-label').textContent = `${count} answered`;
+    $('progress-fill').style.width = `${count / questions.length * 100}%`;
+    $('progressbar').setAttribute('aria-valuenow', count);
+    $('back-btn').disabled = index === 0;
+    $('next-btn').textContent = index === questions.length - 1 ? 'See results →' : 'Next question →';
+    $('next-btn').disabled = !answers[index];
+    $('notice').className = 'notice';
+    $('notice').textContent = '';
+    selected = false;
+    selectedCategory = null;
+    renderChips();
+    Object.values(zones).forEach(zone => zone.classList.remove('over'));
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderChips() {
+    const q = questions[index];
+    $('chips').innerHTML = '';
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'verb-chip' + (answers[index] ? ' placed' : '');
+    chip.textContent = q.verb;
+    chip.draggable = !answers[index];
+    chip.setAttribute('aria-label', `Verb ${q.verb}. ${answers[index] ? 'Already sorted as ' + answers[index] : 'Drag or tap to select'}.`);
+    chip.addEventListener('click', () => {
+      if (answers[index]) return;
+      selected = !selected;
+      chip.classList.toggle('selected', selected);
+      $('chip-help').textContent = selected ? 'Now tap PAST or PRESENT' : 'Drag or tap to select';
+    });
+    chip.addEventListener('dragstart', e => {
+      if (answers[index]) { e.preventDefault(); return; }
+      e.dataTransfer.setData('text/plain', q.verb);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    $('chips').appendChild(chip);
+    if (answers[index]) {
+      $('chip-help').textContent = `Sorted as ${answers[index].toUpperCase()} — tap a category to change`;
+    } else {
+      $('chip-help').textContent = selected ? 'Now tap PAST or PRESENT' : 'Drag or tap to select';
+    }
+  }
+
+  function placeAnswer(category) {
+    if (finished) return;
+    // A selected chip can be sorted by tapping a zone. If already answered, tapping a zone changes it.
+    if (!selected && !answers[index]) {
+      showNotice('Tap the verb chip first, then tap PAST or PRESENT — or drag it into a category.', 'error');
+      return;
+    }
+    answers[index] = category;
+    selected = false;
+    selectedCategory = category;
+    $('next-btn').disabled = false;
+    $('answered-label').textContent = `${answers.filter(Boolean).length} answered`;
+    $('progress-fill').style.width = `${answers.filter(Boolean).length / questions.length * 100}%`;
+    $('progressbar').setAttribute('aria-valuenow', answers.filter(Boolean).length);
+    $('notice').className = 'notice';
+    $('notice').textContent = '';
+    renderChips();
+  }
+
+  function showNotice(message, type) {
+    $('notice').textContent = message;
+    $('notice').className = `notice show ${type || ''}`;
+  }
+
+  Object.entries(zones).forEach(([category, zone]) => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      if (!answers[index]) selected = true;
+      placeAnswer(category);
+    });
+    zone.addEventListener('click', () => placeAnswer(category));
+    zone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); placeAnswer(category); }
+    });
+  });
+
+  $('back-btn').addEventListener('click', () => { if (index > 0) { index--; renderQuestion(); } });
+  $('next-btn').addEventListener('click', () => {
+    if (!answers[index]) return;
+    if (index < questions.length - 1) { index++; renderQuestion(); }
+    else finishGame();
+  });
+  $('finish-btn').addEventListener('click', () => finishGame());
+
+  function finishGame() {
+    if (finished) return;
+    finished = true;
+    stopTimer();
+    $('question-area').classList.add('hidden');
+    $('results').classList.add('show');
+    const correct = answers.reduce((sum, a, i) => sum + (a === questions[i].answer ? 1 : 0), 0);
+    $('score-big').textContent = `${correct}/${questions.length}`;
+    const pct = Math.round(correct / questions.length * 100);
+    $('score-message').textContent = pct === 100 ? 'Excellent listening — every verb is in the right time zone!' : pct >= 67 ? 'Good work! Review the explanations to strengthen your tense spotting.' : 'Keep practicing. The explanations will help you spot past and present forms.';
+    $('time-result').textContent = `Time remaining: ${formatTime(remaining)} · Score: ${pct}%`;
+    renderReview(false);
+  }
+
+  function renderReview(onlyMistakes) {
+    mistakesOnly = onlyMistakes;
+    const list = $('review-list');
+    list.innerHTML = '';
+    const missed = questions.map((q, i) => ({q, i})).filter(({q, i}) => answers[i] !== q.answer);
+    const items = onlyMistakes ? missed : questions.map((q, i) => ({q, i}));
+    if (onlyMistakes && missed.length === 0) {
+      const p = document.createElement('p');
+      p.textContent = 'No mistakes to review — you got every question right!';
+      p.style.color = 'var(--green)';
+      list.appendChild(p);
+    }
+    items.forEach(({q, i}) => {
+      const correct = answers[i] === q.answer;
+      const item = document.createElement('article');
+      item.className = `review-item ${correct ? 'correct' : 'incorrect'}`;
+      const title = document.createElement('div');
+      title.className = 'review-title';
+      const excerpt = document.createElement('span');
+      excerpt.textContent = `${i + 1}. ${q.excerpt}`;
+      const tag = document.createElement('span');
+      tag.className = `tag ${correct ? 'ok' : 'no'}`;
+      tag.textContent = correct ? 'Correct' : 'Review';
+      title.append(excerpt, tag);
+      const detail = document.createElement('p');
+      detail.textContent = `Your answer: ${answers[i] ? answers[i].toUpperCase() : 'Not answered'} · Correct answer: ${q.answer.toUpperCase()}. ${q.explanation}`;
+      item.append(title, detail);
+      list.appendChild(item);
+    });
+    $('mistakes-btn').textContent = onlyMistakes ? 'Show all answers' : 'Review mistakes';
+  }
+
+  $('mistakes-btn').addEventListener('click', () => renderReview(!mistakesOnly));
+  $('restart-btn').addEventListener('click', restartGame);
+
+  function restartGame() {
+    stopTimer();
+    index = 0;
+    answers = Array(questions.length).fill(null);
+    selected = false;
+    selectedCategory = null;
+    finished = false;
+    mistakesOnly = false;
+    remaining = 8 * 60;
+    $('question-area').classList.remove('hidden');
+    $('results').classList.remove('show');
+    $('timer-note').textContent = 'The timer is only a guide. You can finish the activity at your own pace.';
+    updateTimerDisplay();
+    $('timer-btn').textContent = 'Start timer';
+    renderQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function formatTime(seconds) {
+    const m = Math.floor(seconds / 60).toString().padStart(2,'0');
+    const s = (seconds % 60).toString().padStart(2,'0');
+    return `${m}:${s}`;
+  }
+  function updateTimerDisplay() {
+    $('timer').textContent = formatTime(remaining);
+    $('timer-fill').style.width = `${remaining / 480 * 100}%`;
+    $('timer-fill').style.background = remaining <= 60 ? 'var(--coral)' : 'var(--green)';
+  }
+  function startTimer() {
+    if (timerRunning || finished) return;
+    timerRunning = true;
+    $('timer-btn').textContent = 'Pause timer';
+    $('timer-note').textContent = 'Timer running.';
+    timerInterval = window.setInterval(() => {
+      if (remaining > 0) {
+        remaining--;
+        updateTimerDisplay();
+      } else {
+        stopTimer();
+        $('timer-note').textContent = 'Time is up. Finish the round when you are ready.';
+        $('timer-btn').textContent = 'Start timer';
+      }
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timerInterval) window.clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    if ($('timer-btn')) $('timer-btn').textContent = 'Start timer';
+  }
+  $('timer-btn').addEventListener('click', () => {
+    if (timerRunning) {
+      stopTimer();
+      $('timer-note').textContent = 'Timer paused.';
+    } else startTimer();
+  });
+  $('reset-timer-btn').addEventListener('click', () => {
+    stopTimer();
+    remaining = 8 * 60;
+    updateTimerDisplay();
+    $('timer-note').textContent = 'Timer reset. Start whenever you are ready.';
+  });
+
+  renderQuestion();
+  updateTimerDisplay();
+})();
+</script>
+</body>
+</html>
